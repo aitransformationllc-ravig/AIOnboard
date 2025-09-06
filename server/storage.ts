@@ -117,6 +117,9 @@ export class MemStorage implements IStorage {
       const id = randomUUID();
       this.trainingModules.set(id, {
         ...module,
+        content: module.content || {},
+        icon: module.icon || "fas fa-book",
+        isActive: module.isActive !== undefined ? module.isActive : true,
         id,
         createdAt: new Date()
       });
@@ -158,6 +161,11 @@ export class MemStorage implements IStorage {
       const now = new Date();
       this.agents.set(id, {
         ...agent,
+        status: agent.status || "training",
+        complianceStatus: agent.complianceStatus || "pending",
+        trainingProgress: agent.trainingProgress || 0,
+        currentModule: agent.currentModule || null,
+        estimatedTimeRemaining: agent.estimatedTimeRemaining || null,
         id,
         createdAt: now,
         lastActivity: now
@@ -268,6 +276,11 @@ export class MemStorage implements IStorage {
     const now = new Date();
     const agent: AiAgent = {
       ...insertAgent,
+      status: insertAgent.status || "onboarding",
+      complianceStatus: insertAgent.complianceStatus || "pending",
+      trainingProgress: insertAgent.trainingProgress || 0,
+      currentModule: insertAgent.currentModule || null,
+      estimatedTimeRemaining: insertAgent.estimatedTimeRemaining || null,
       id,
       createdAt: now,
       lastActivity: now
@@ -312,6 +325,9 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const module: TrainingModule = {
       ...insertModule,
+      content: insertModule.content || {},
+      icon: insertModule.icon || "fas fa-book",
+      isActive: insertModule.isActive !== undefined ? insertModule.isActive : true,
       id,
       createdAt: new Date()
     };
@@ -337,6 +353,11 @@ export class MemStorage implements IStorage {
   async createTrainingProgress(insertProgress: InsertTrainingProgress): Promise<TrainingProgress> {
     const id = randomUUID();
     const progress: TrainingProgress = {
+      progress: 0,
+      status: "not-started",
+      startedAt: null,
+      completedAt: null,
+      score: null,
       ...insertProgress,
       id
     };
@@ -365,6 +386,8 @@ export class MemStorage implements IStorage {
   async createSimulation(insertSimulation: InsertSimulation): Promise<Simulation> {
     const id = randomUUID();
     const simulation: Simulation = {
+      isActive: true,
+      successCriteria: {},
       ...insertSimulation,
       id,
       createdAt: new Date()
@@ -382,6 +405,8 @@ export class MemStorage implements IStorage {
   async createSimulationResult(insertResult: InsertSimulationResult): Promise<SimulationResult> {
     const id = randomUUID();
     const result: SimulationResult = {
+      results: {},
+      completedAt: null,
       ...insertResult,
       id,
       startedAt: new Date()
@@ -399,6 +424,8 @@ export class MemStorage implements IStorage {
   async createCertification(insertCertification: InsertCertification): Promise<Certification> {
     const id = randomUUID();
     const certification: Certification = {
+      badgeIcon: "fas fa-certificate",
+      expiresAt: null,
       ...insertCertification,
       id,
       earnedAt: new Date()
@@ -427,6 +454,9 @@ export class MemStorage implements IStorage {
   async createActivity(insertActivity: InsertActivity): Promise<Activity> {
     const id = randomUUID();
     const activity: Activity = {
+      icon: "fas fa-info",
+      iconColor: "blue",
+      agentId: null,
       ...insertActivity,
       id,
       timestamp: new Date()
