@@ -21,6 +21,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // At-Risk Agents
+  app.get("/api/at-risk-agents", async (req, res) => {
+    try {
+      const atRiskAgents = await storage.getAtRiskAgents();
+      res.json(atRiskAgents);
+    } catch (error) {
+      console.error("Error fetching at-risk agents:", error);
+      res.status(500).json({ message: "Failed to fetch at-risk agents" });
+    }
+  });
+
   // AI Agents
   app.get("/api/agents", async (req, res) => {
     try {
