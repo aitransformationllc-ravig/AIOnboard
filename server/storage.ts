@@ -6,7 +6,8 @@ import {
   type SimulationResult, type InsertSimulationResult,
   type Certification, type InsertCertification,
   type Activity, type InsertActivity,
-  type DashboardStats
+  type DashboardStats,
+  type AtRiskAgent
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -48,6 +49,9 @@ export interface IStorage {
 
   // Dashboard Stats
   getDashboardStats(): Promise<DashboardStats>;
+
+  // At-Risk Agents
+  getAtRiskAgents(): Promise<AtRiskAgent[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -58,6 +62,7 @@ export class MemStorage implements IStorage {
   private simulationResults: Map<string, SimulationResult> = new Map();
   private certifications: Map<string, Certification> = new Map();
   private activities: Map<string, Activity> = new Map();
+  private atRiskAgents: Map<string, AtRiskAgent> = new Map();
 
   constructor() {
     this.seedData();
@@ -207,6 +212,43 @@ export class MemStorage implements IStorage {
         id,
         timestamp
       });
+    });
+
+    // Seed at-risk agents
+    const atRiskAgents: AtRiskAgent[] = [
+      {
+        id: randomUUID(),
+        name: "Support Bot #7",
+        type: "customer-service",
+        riskReason: "failed_training",
+        failureDetails: "Failed Customer Service module with score 45%. Unable to handle complex complaints appropriately.",
+        lastAttemptDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+        score: 45,
+        modulesFailed: ["Customer Service", "Conflict Resolution"]
+      },
+      {
+        id: randomUUID(),
+        name: "Analytics Agent #12",
+        type: "data-analysis",
+        riskReason: "low_score",
+        failureDetails: "Passed training but scored below minimum threshold (65%). Requires additional training before deployment.",
+        lastAttemptDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), // 1 day ago
+        score: 65,
+        modulesFailed: ["Advanced Analytics", "Data Visualization"]
+      },
+      {
+        id: randomUUID(),
+        name: "Content Agent #4",
+        type: "marketing",
+        riskReason: "compliance_failure",
+        failureDetails: "Failed compliance check due to generating content that violates brand guidelines and ethical standards.",
+        lastAttemptDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
+        modulesFailed: ["Brand Guidelines", "Content Ethics", "Compliance Standards"]
+      }
+    ];
+
+    atRiskAgents.forEach(agent => {
+      this.atRiskAgents.set(agent.id, agent);
     });
   }
 
@@ -406,12 +448,22 @@ export class MemStorage implements IStorage {
       ? agents.reduce((sum, agent) => sum + (agent.estimatedTimeRemaining || 0), 0) / agents.length
       : 0;
 
+    const atRiskCount = this.atRiskAgents.size;
+
     return {
       activeAgents,
       inTraining,
       complianceRate: Math.round(complianceRate * 10) / 10,
-      avgTrainingTime: Math.round(avgTrainingTime * 10) / 10
+      avgTrainingTime: Math.round(avgTrainingTime * 10) / 10,
+      atRiskCount
     };
+  }
+
+  // At-Risk Agents
+  async getAtRiskAgents(): Promise<AtRiskAgent[]> {
+    return Array.from(this.atRiskAgents.values()).sort((a, b) => 
+      b.lastAttemptDate.getTime() - a.lastAttemptDate.getTime()
+    );
   }
 }
 
