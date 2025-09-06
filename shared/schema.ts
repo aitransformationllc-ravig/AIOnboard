@@ -147,4 +147,17 @@ export type DashboardStats = {
   inTraining: number;
   complianceRate: number;
   avgTrainingTime: number;
+  atRiskCount: number;
+};
+
+// At-risk agent type with failure reasons
+export type AtRiskAgent = {
+  id: string;
+  name: string;
+  type: string;
+  riskReason: 'failed_training' | 'low_score' | 'compliance_failure';
+  failureDetails: string;
+  lastAttemptDate: Date;
+  score?: number;
+  modulesFailed?: string[];
 };
