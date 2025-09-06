@@ -9,7 +9,8 @@ import TrainingProgress from "@/components/dashboard/training-progress";
 import QuickActions from "@/components/dashboard/quick-actions";
 import TrainingModulesGrid from "@/components/dashboard/training-modules-grid";
 import RecentActivity from "@/components/dashboard/recent-activity";
-import type { DashboardStats, AiAgent, TrainingModule, Activity } from "@shared/schema";
+import AtRiskAgents from "@/components/dashboard/at-risk-agents";
+import type { DashboardStats, AiAgent, TrainingModule, Activity, AtRiskAgent } from "@shared/schema";
 
 export default function Dashboard() {
   const { toast } = useToast();
@@ -28,6 +29,10 @@ export default function Dashboard() {
 
   const { data: activities = [], isLoading: activitiesLoading } = useQuery<Activity[]>({
     queryKey: ['/api/activities'],
+  });
+
+  const { data: atRiskAgents = [], isLoading: atRiskLoading } = useQuery<AtRiskAgent[]>({
+    queryKey: ['/api/at-risk-agents']
   });
 
   const handleCreateAgent = () => {
@@ -72,7 +77,7 @@ export default function Dashboard() {
     });
   };
 
-  if (statsLoading || agentsLoading || modulesLoading || activitiesLoading) {
+  if (statsLoading || agentsLoading || modulesLoading || activitiesLoading || atRiskLoading) {
     return (
       <div className="flex min-h-screen">
         <Sidebar />
@@ -141,9 +146,10 @@ export default function Dashboard() {
             />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
             <TrainingModulesGrid modules={modules} />
             <RecentActivity activities={activities} />
+            <AtRiskAgents atRiskAgents={atRiskAgents} />
           </div>
 
           {/* Simulation CTA */}
